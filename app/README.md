@@ -42,3 +42,7 @@ Pick one after Phase 0 ADR:
 ## Integration rule
 
 The UI must read available modes from `engine.getCapabilities()`. Do not hardcode desktop modes that the mobile engine cannot actually run.
+
+## Release configuration
+
+Build profiles live in [`eas.json`](./eas.json). TestFlight and Play internal testing instructions are in [`../docs/RELEASE.md`](../docs/RELEASE.md). Do not submit until the mock engine is replaced with the real on-device engine.
