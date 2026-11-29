@@ -1,6 +1,8 @@
 # MOTF Mobile release workflow
 
 > **Do not submit yet.** The app is still a mock-engine scaffold. TestFlight/Play builds should wait until the on-device engine and model pack are real and validated.
+>
+> Current account state: Apple Developer Program is **not paid**, so TestFlight is unavailable. Google Play Console is **not paid**, so Android beta testing will use a signed APK hosted on the landing page until that changes. No store submission should be attempted until the real engine is complete.
 
 ## Prerequisites
 
