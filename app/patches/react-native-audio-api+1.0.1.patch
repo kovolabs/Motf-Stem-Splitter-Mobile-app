@@ -1,0 +1,73 @@
+diff --git a/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.ts b/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.ts
+index 5cfb5b2..ce9bf26 100644
+--- a/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.ts
++++ b/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.ts
+@@ -1,5 +1,6 @@
+ 'use strict';
+-import type { CodegenTypes, TurboModule } from 'react-native';
++import type { TurboModule } from 'react-native';
++import type { UnsafeObject } from 'react-native/Libraries/Types/CodegenTypes';
+ import { TurboModuleRegistry } from 'react-native';
+ import {
+   AudioDeviceInfo,
+@@ -7,8 +8,8 @@ import {
+   PermissionStatus,
+ } from '../system/types';
+ 
+-type OptionsMap = { [key: string]: string | boolean | number | undefined };
+-type NotificationOpResponse = { success: boolean; error?: string };
++type OptionsMap = UnsafeObject;
++type NotificationOpResponse = UnsafeObject;
+ type NotificationType = 'playback' | 'recording' | 'simple';
+ type AudioFocusType =
+   | 'gain'
+@@ -24,8 +25,8 @@ interface Spec extends TurboModule {
+   // AVAudioSession management
+   setAudioSessionActivity(enabled: boolean): Promise<void>;
+   setSystemOptions(
+-    ios: CodegenTypes.UnsafeObject,
+-    android: CodegenTypes.UnsafeObject
++    ios: UnsafeObject,
++    android: UnsafeObject
+   ): void;
+   disableSessionManagement(): void;
+ 
+diff --git a/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.web.ts b/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.web.ts
+index 16d58f8..97d7677 100644
+--- a/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.web.ts
++++ b/node_modules/react-native-audio-api/src/specs/NativeAudioAPIModule.web.ts
+@@ -1,5 +1,4 @@
+-import { TurboModule } from 'react-native';
+-import type { CodegenTypes } from 'react-native';
++import type { UnsafeObject } from 'react-native/Libraries/Types/CodegenTypes';
+ import {
+   AudioDeviceInfo,
+   AudioDevicesInfo,
+@@ -8,13 +7,11 @@ import {
+ } from '../system/types';
+ 
+ // copy of spec from NativeAudioAPIModule.ts
+-type OptionsMap = {
+-  [key: string]: string | boolean | number | undefined;
+-};
+-type NotificationOpResponse = { success: boolean; error?: string };
++type OptionsMap = UnsafeObject;
++type NotificationOpResponse = UnsafeObject;
+ type NotificationType = 'playback' | 'recording' | 'simple';
+ 
+-interface Spec extends TurboModule {
++interface Spec {
+   install(): boolean;
+   getDevicePreferredSampleRate(): number;
+   isFfmpegEnabled(): boolean;
+@@ -22,8 +19,8 @@ interface Spec extends TurboModule {
+   // AVAudioSession management
+   setAudioSessionActivity(enabled: boolean): Promise<void>;
+   setSystemOptions(
+-    ios: CodegenTypes.UnsafeObject,
+-    android: CodegenTypes.UnsafeObject
++    ios: UnsafeObject,
++    android: UnsafeObject
+   ): void;
+   disableSessionManagement(): void;
+ 

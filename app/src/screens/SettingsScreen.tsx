@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { EngineCapabilities } from '../../../engine/contract';
-import { USE_MOCK_ENGINE } from '../engine/engineBridge';
+import { ENGINE_LABEL } from '../engine/engineBridge';
 import type { ModelPack } from '../engine/modelManager';
 
 type Props = {
@@ -47,8 +47,12 @@ export function SettingsScreen({
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Settings / Model Status</Text>
         <Text style={styles.muted}>
-          Manage on-device model packs. Mock/dev scaffold only: downloads are simulated and no real
-          model files are fetched.
+          Download real ONNX model weights and verify their SHA-256 checksum before use. Weights are
+          stored only inside this app; no audio is uploaded.
+        </Text>
+        <Text style={styles.warningText}>
+          Local validation build: store distribution is gated until on-device benchmark and listening
+          checks pass.
         </Text>
       </View>
 
@@ -79,8 +83,10 @@ export function SettingsScreen({
                 </View>
 
                 <Detail label="Mode" value={pack.mode} />
-                <Detail label="License" value={pack.license} />
+                <Detail label="License" value={`${pack.license} · ${pack.licenseUrl}`} />
                 <Detail label="Checksum" value={pack.checksum} />
+                <Detail label="Source" value={pack.sourceUrl} />
+                <Detail label="Approval" value={pack.approval} />
                 {pack.installedAt ? <Detail label="Installed" value={pack.installedAt} /> : null}
                 {pack.message ? <Text style={styles.packMessage}>{pack.message}</Text> : null}
 
@@ -124,8 +130,8 @@ export function SettingsScreen({
 
                 {installed ? (
                   <Text style={styles.offlineNote}>
-                    Offline ready: this pack is installed locally. Future vocal/instrumental jobs can
-                    run without network access.
+                    Offline ready: this pack is installed locally. Future vocal/instrumental
+                    projects can run without network access.
                   </Text>
                 ) : (
                   <Text style={styles.offlineNoteMuted}>
@@ -140,7 +146,7 @@ export function SettingsScreen({
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Engine</Text>
-        <Detail label="Implementation" value={USE_MOCK_ENGINE ? 'MockSeparationEngine (DEV-ONLY)' : 'Native/Unimplemented'} />
+        <Detail label="Implementation" value={ENGINE_LABEL} />
         <Detail label="Engine version" value={capabilities?.engineVersion ?? 'Unknown'} />
         <Detail label="Platform" value={capabilities?.platform ?? 'Unknown'} />
         <Detail label="Device" value={capabilities?.deviceModel ?? 'Unknown'} />
@@ -188,6 +194,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#0A0A0A', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: '#222222' },
   cardTitle: { color: '#fff', fontSize: 17, fontWeight: '700' },
   muted: { color: '#9ca3af', fontSize: 13, lineHeight: 19 },
+  warningText: { color: '#fbbf24', fontSize: 12, lineHeight: 18 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#1A1A1A', paddingTop: 10 },
   detailLabel: { color: '#9ca3af', fontSize: 13 },
   detailValue: { color: '#e5e7eb', fontSize: 13, fontWeight: '600', flex: 1, textAlign: 'right' },

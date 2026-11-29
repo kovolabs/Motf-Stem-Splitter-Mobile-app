@@ -5,11 +5,12 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "newArchEnabled": false,
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
+      "backgroundColor": "#000000"
     },
     "ios": {
       "supportsTablet": true,
@@ -28,6 +29,20 @@
         "projectId": "77914646-8257-47e0-9e28-c393763c2b90"
       }
     },
-    "owner": "danielmabadejes-team"
+    "owner": "danielmabadejes-team",
+    "plugins": [
+      "onnxruntime-react-native",
+      [
+        "react-native-audio-api",
+        {
+          "iosBackgroundMode": false,
+          "androidPermissions": [],
+          "androidForegroundService": false,
+          "androidFSTypes": [],
+          "androidFSStopWithTask": false
+        }
+      ],
+      "./plugins/withOnnxRuntimeMirror.js"
+    ]
   }
 }

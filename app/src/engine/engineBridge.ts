@@ -10,32 +10,51 @@ import type {
   SeparationRequest,
 } from '../../../engine/contract';
 import { MockSeparationEngine } from './mockEngine';
-import { modelManager } from './modelManager';
-// SCAFFOLD: local Expo module bridge. Safe to import at module load because it
-// lazily requires the native module only when methods are called.
+import { OnnxSeparationEngine } from './onnxSeparationEngine';
+import {
+  mockModelManager,
+  modelManager as realModelManager,
+  type ModelManager,
+} from './modelManager';
+// Legacy local Expo module adapter. It still returns stub responses and is
+// only selected with an explicit EXPO_PUBLIC_MOTF_ENGINE=native opt-in.
 import { MotfEngineModule } from '../../modules/motf-engine';
 
-export type EngineImpl = 'mock' | 'native' | 'unimplemented';
+export type EngineImpl = 'onnx' | 'mock' | 'native' | 'unimplemented';
+
+const IMPLS: EngineImpl[] = ['onnx', 'mock', 'native', 'unimplemented'];
 
 /**
- * Engine bridge - selects the active SeparationEngine implementation.
+ * Engine bridge.
  *
- * Default is mock for safe UI development. Set EXPO_PUBLIC_MOTF_ENGINE=native
- * in a custom dev client build only after the native ONNX/audio pipeline is
- * implemented and validated on device.
+ * The default is the real on-device ONNX engine. `mock` is an explicit,
+ * dev-only fallback for UI work; `native` is the legacy local Expo module
+ * adapter and remains a stub.
  */
 const envImpl =
   typeof process !== 'undefined'
     ? (process.env?.EXPO_PUBLIC_MOTF_ENGINE as EngineImpl | undefined)
     : undefined;
 export const ENGINE_IMPL: EngineImpl =
-  envImpl === 'native' || envImpl === 'unimplemented' ? envImpl : 'mock';
+  envImpl && IMPLS.includes(envImpl) ? envImpl : 'onnx';
 export const USE_MOCK_ENGINE = ENGINE_IMPL === 'mock';
+export const ENGINE_LABEL =
+  ENGINE_IMPL === 'onnx'
+    ? 'OnnxSeparationEngine (on-device UVR MDX-Net)'
+    : ENGINE_IMPL === 'mock'
+      ? 'MockSeparationEngine (DEV-ONLY)'
+      : ENGINE_IMPL === 'native'
+        ? 'NativeMotfEngine (legacy stub)'
+        : 'UnimplementedEngine';
+
+/** Model manager matching the active engine (mock only for the dev fallback). */
+export const modelManager: ModelManager =
+  ENGINE_IMPL === 'mock' ? mockModelManager : realModelManager;
 
 export class UnimplementedEngine implements SeparationEngine {
   async getCapabilities(): Promise<EngineCapabilities> {
     return {
-      engineVersion: '0.0.0-scaffold',
+      engineVersion: '0.0.0-unimplemented',
       platform: 'ios',
       offline: true,
       runtimes: [],
@@ -49,14 +68,14 @@ export class UnimplementedEngine implements SeparationEngine {
       ok: false,
       error: {
         code: 'NOT_IMPLEMENTED',
-        message: 'Native engine not implemented yet.',
+        message: 'Engine implementation is not available.',
         recoverable: false,
       },
     };
   }
 
   async startJob(_request: SeparationRequest): Promise<Job> {
-    throw new Error('Native engine not implemented yet.');
+    throw new Error('Engine implementation is not available.');
   }
 
   async getJob(_jobId: string): Promise<Job | null> {
@@ -74,7 +93,7 @@ export class UnimplementedEngine implements SeparationEngine {
       status: 'failed',
       error: {
         code: 'NOT_IMPLEMENTED',
-        message: 'Native engine not implemented yet.',
+        message: 'Engine implementation is not available.',
         recoverable: false,
       },
     };
@@ -89,13 +108,7 @@ export class UnimplementedEngine implements SeparationEngine {
   }
 }
 
-/**
- * Future native engine adapter.
- *
- * SCAFFOLD: delegates to the local Expo module in mobile/app/modules/motf-engine.
- * The native module currently returns NOT_IMPLEMENTED/stub responses until
- * ONNX Runtime Mobile / Core ML / NNAPI are wired. Keep mock flow as default.
- */
+/** Legacy local Expo module adapter. Kept for compatibility, not the default. */
 export class NativeMotfEngine implements SeparationEngine {
   async getCapabilities(): Promise<EngineCapabilities> {
     return MotfEngineModule.getCapabilities();
@@ -130,17 +143,16 @@ export class NativeMotfEngine implements SeparationEngine {
   }
 }
 
-export { modelManager };
-
 export function createEngine(impl: EngineImpl = ENGINE_IMPL): SeparationEngine {
+  if (impl === 'mock') return new MockSeparationEngine(mockModelManager);
   if (impl === 'native') return new NativeMotfEngine();
   if (impl === 'unimplemented') return new UnimplementedEngine();
-  return new MockSeparationEngine(modelManager);
+  return new OnnxSeparationEngine(realModelManager);
 }
 
-// Default engine for app UI. Mock by default; native only with explicit env opt-in.
 export const engine: SeparationEngine = createEngine(ENGINE_IMPL);
 
 // Explicit handles useful for tests/dev tooling.
 export const nativeEngine: SeparationEngine = new NativeMotfEngine();
-export const mockEngine: SeparationEngine = new MockSeparationEngine(modelManager);
+export const mockEngine: SeparationEngine = new MockSeparationEngine(mockModelManager);
+export const onnxEngine: SeparationEngine = new OnnxSeparationEngine(realModelManager);

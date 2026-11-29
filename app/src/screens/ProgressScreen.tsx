@@ -3,8 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Job } from '../../../engine/contract';
 
 type Props = {
-  job: Job | null;
-  onCancel: (jobId: string) => void;
+  project: Job | null;
+  onCancel: (projectId: string) => void;
 };
 
 function statusColor(status: Job['status']): string {
@@ -24,64 +24,69 @@ function statusColor(status: Job['status']): string {
   }
 }
 
-export function ProgressScreen({ job, onCancel }: Props) {
-  if (!job) {
+export function ProgressScreen({ project, onCancel }: Props) {
+  if (!project) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>No job selected</Text>
-        <Text style={styles.muted}>Create or select a job from the Jobs screen.</Text>
+        <Text style={styles.emptyTitle}>No project selected</Text>
+        <Text style={styles.muted}>Import or select a project from the Projects screen.</Text>
       </View>
     );
   }
 
-  const canCancel = ['pending', 'preparing', 'running', 'exporting'].includes(job.status);
-  const pct = Math.round(job.progress * 100);
+  const canCancel = ['pending', 'preparing', 'running', 'exporting'].includes(project.status);
+  const pct = Math.round(project.progress * 100);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Job Progress</Text>
-        <Text style={styles.jobName}>{job.displayName}</Text>
-        <Text style={styles.muted}>{job.inputUri}</Text>
+        <Text style={styles.cardTitle}>Project Progress</Text>
+        <Text style={styles.projectName}>{project.displayName}</Text>
+        <Text style={styles.muted}>{project.inputUri}</Text>
 
         <View style={styles.row}>
           <Text style={styles.label}>Status</Text>
-          <Text style={[styles.value, { color: statusColor(job.status) }]}>{job.status}</Text>
+          <Text style={[styles.value, { color: statusColor(project.status) }]}>{project.status}</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.label}>Mode</Text>
-          <Text style={styles.value}>{job.mode}</Text>
+          <Text style={styles.value}>{project.mode}</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.label}>Stage</Text>
-          <Text style={styles.value}>{job.stage ?? '-'}</Text>
+          <Text style={styles.value}>{project.stage ?? '-'}</Text>
         </View>
 
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${pct}%` }]} />
         </View>
-        <Text style={styles.progressText}>{pct}% {job.message ? `· ${job.message}` : ''}</Text>
+        <Text style={styles.progressText}>
+          {pct}% {project.message ? `· ${project.message}` : ''}
+        </Text>
 
         {canCancel ? (
-          <Pressable style={styles.cancelButton} onPress={() => onCancel(job.id)}>
-            <Text style={styles.cancelButtonText}>Cancel Job</Text>
+          <Pressable style={styles.cancelButton} onPress={() => onCancel(project.id)}>
+            <Text style={styles.cancelButtonText}>Cancel Project</Text>
           </Pressable>
         ) : null}
       </View>
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Details</Text>
-        <Detail label="Job ID" value={job.id} />
-        <Detail label="Created" value={job.createdAt} />
-        <Detail label="Updated" value={job.updatedAt} />
-        <Detail label="Output dir" value={job.outputDir} />
-        {job.error ? (
-          <Detail label="Error" value={`${job.error.code}: ${job.error.message}`} valueColor="#f87171" />
+        <Detail label="Project ID" value={project.id} />
+        <Detail label="Created" value={project.createdAt} />
+        <Detail label="Updated" value={project.updatedAt} />
+        <Detail label="Output dir" value={project.outputDir} />
+        {project.error ? (
+          <Detail label="Error" value={`${project.error.code}: ${project.error.message}`} valueColor="#f87171" />
         ) : null}
-        {job.warnings?.length ? (
-          <Detail label="Warnings" value={job.warnings.join('\n')} valueColor="#fbbf24" />
+        {project.warnings?.length ? (
+          <Detail label="Warnings" value={project.warnings.join('\n')} valueColor="#fbbf24" />
         ) : null}
-        <Detail label="Stems" value={job.stems.length ? job.stems.map((s) => s.label).join(', ') : 'None yet'} />
+        <Detail
+          label="Stems"
+          value={project.stems.length ? project.stems.map((stem) => stem.label).join(', ') : 'None yet'}
+        />
       </View>
     </ScrollView>
   );
@@ -102,7 +107,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
   card: { backgroundColor: '#0A0A0A', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: '#222222' },
   cardTitle: { color: '#fff', fontSize: 17, fontWeight: '700' },
-  jobName: { color: '#e5e7eb', fontSize: 15, fontWeight: '600' },
+  projectName: { color: '#e5e7eb', fontSize: 15, fontWeight: '600' },
   muted: { color: '#9ca3af', fontSize: 12, lineHeight: 18 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   label: { color: '#9ca3af', fontSize: 13 },

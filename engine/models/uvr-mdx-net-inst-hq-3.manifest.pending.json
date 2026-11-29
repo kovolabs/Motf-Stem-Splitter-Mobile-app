@@ -1,28 +1,102 @@
 {
   "modelId": "uvr-mdx-net-inst-hq-3",
   "mode": "vocal_instrumental",
-  "version": "1.0.0-candidate",
-  "runtime": "onnxruntime",
+  "version": "1.0.0",
+  "status": "approved_for_local_validation; store distribution pending device validation",
+  "runtime": "onnxruntime-mobile",
+  "distribution": "download_on_demand",
+  "weightsCommittedToGit": false,
   "files": [
     {
-      "path": "models/onnx/UVR-MDX-NET-Inst_HQ_3.onnx",
-      "sha256": "REPLACE_WITH_REAL_SHA256_AFTER_DOWNLOAD_AND_VERIFICATION________________",
-      "sizeBytes": 66759214
+      "fileName": "UVR-MDX-NET-Inst_HQ_3.onnx",
+      "path": "app-managed://motf-models/UVR-MDX-NET-Inst_HQ_3.onnx",
+      "downloadUrl": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Inst_HQ_3.onnx",
+      "sourceUrl": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Inst_HQ_3.onnx",
+      "sha256": "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc",
+      "md5": "81452e3891782d67b1ce7fd05d6ac757",
+      "sizeBytes": 66759214,
+      "verifiedLocallyAt": "2026-11-29"
     }
   ],
   "input": {
+    "inputName": "input",
+    "outputName": "output",
+    "opset": 13,
+    "dataType": "float32",
+    "shape": ["batch_size", 4, 3072, 256],
     "sampleRate": 44100,
     "channels": 2,
-    "format": "float32"
+    "window": {
+      "nFft": 6144,
+      "hopLength": 1024,
+      "dimF": 3072,
+      "dimT": 256,
+      "windowType": "periodic_hann",
+      "padding": "reflect_center",
+      "zeroedFrequencyBins": 3
+    }
   },
   "output": {
-    "stems": ["vocals", "instrumental"]
+    "stems": ["instrumental", "vocals"],
+    "primaryStem": "instrumental",
+    "derivedStem": "vocals = original_mixture - instrumental",
+    "chunking": {
+      "chunkSize": 261120,
+      "trim": 3072,
+      "generationSize": 254976,
+      "step": 254976,
+      "compensate": 1.022,
+      "overlapWindow": "none_for_mdx_default"
+    }
+  },
+  "graphEvidence": {
+    "method": "parsed from the downloaded ONNX artifact on the validation machine",
+    "operators": [
+      "Conv",
+      "BatchNormalization",
+      "Relu",
+      "MatMul",
+      "Add",
+      "ConvTranspose",
+      "Mul",
+      "Transpose"
+    ]
+  },
+  "configEvidence": {
+    "url": "https://raw.githubusercontent.com/TRvlvr/application_data/main/mdx_model_data/model_data_new.json",
+    "key": "55657dd70583b0fedfba5f67df11d711",
+    "values": {
+      "compensate": 1.022,
+      "mdx_dim_f_set": 3072,
+      "mdx_dim_t_set": 8,
+      "mdx_n_fft_scale_set": 6144,
+      "primary_stem": "Instrumental"
+    },
+    "note": "This key is the UVR config association identifier for these runtime parameters. It is not the model file MD5."
   },
   "license": {
-    "name": "MIT (pending provenance/redistribution verification)",
-    "url": "https://huggingface.co/notabilia/uvr5-models/blob/main/UVR-MDX-NET-Inst_HQ_3.LICENSE",
-    "attribution": "Ultimate Vocal Remover (Anjok07, KimberleyJSN, UVR community); KUIELab-MDX-Net (Woosung Choi et al., arXiv:2111.12203). Verify original rights before redistribution.",
-    "redistributable": false
+    "name": "MIT (attribution required)",
+    "url": "https://huggingface.co/notabilia/uvr5-models/raw/main/UVR-MDX-NET-Inst_HQ_3.LICENSE",
+    "source": "UVR model mirror license file; recorded on 2026-11-29",
+    "attribution": "Ultimate Vocal Remover (Anjok07, KimberleyJSN, UVR community); KUIELab-MDX-Net (Woosung Choi et al., arXiv:2111.12203).",
+    "redistributable": false,
+    "redistributionNote": "Evidence recorded for local validation only. Final store/commercial redistribution sign-off is still pending."
   },
-  "notes": "PENDING - DO NOT SHIP. Candidate MVP model selected for evaluation only. Replace sha256 with real file hash, verify license/provenance, confirm tensor I/O contract (sample rate/channels/format/stem order/chunking), and validate on ONNX Runtime Mobile before marking redistributable or enabling production use."
+  "validation": {
+    "completed": [
+      "Exact artifact size and SHA-256 verified locally",
+      "License/provenance URLs recorded",
+      "ONNX graph, tensor names, shape, and opset recorded",
+      "UVR runtime config association recorded",
+      "Bluestein FFT plus stereo STFT/ISTFT roundtrip verified locally",
+      "Chunked ONNX runtime wired with explicit checksum-gated model download"
+    ],
+    "pending": [
+      "Physical iOS device inference and memory/thermal benchmark",
+      "Physical Android device inference and memory/thermal benchmark",
+      "Listening-quality comparison against desktop baseline",
+      "Store distribution approval"
+    ]
+  },
+  "notes": "Weights are never committed. The app downloads this exact artifact on demand and only marks it installed after size and SHA-256 verification. Do not submit to an app store until physical-device validation and distribution approval are complete."
 }
