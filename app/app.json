@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MOTF",
-    "slug": "motf-mobile",
+    "slug": "daniel-mabadeje",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -22,6 +22,12 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#C8FF00"
       }
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "77914646-8257-47e0-9e28-c393763c2b90"
+      }
+    },
+    "owner": "danielmabadejes-team"
   }
 }
