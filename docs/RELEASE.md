@@ -31,7 +31,7 @@ The default Node `v26.13.1` breaks Expo Go/Metro with `TypeError: fetch failed` 
 ### Local tooling
 
 - Xcode 26.2 is installed.
-- iOS simulators used during development: `8B329DD4-0BA6-4161-AFDB-92A33583912A` (iPhone 17 Pro, iOS 26.2; launch-snapshot failure) and `36677FB9-4D55-4D94-9489-619D99F12C46` (iPad Air 11-inch (M3), iOS 26.2; used for validation).
+- iOS simulators used during development: `8B329DD4-0BA6-4161-AFDB-92A33583912A` (iPhone 17 Pro, iOS 26.2; intermittent launch-snapshot failure) and `36677FB9-4D55-4D94-9489-619D99F12C46` (iPad Air 11-inch (M3), iOS 26.2; used for validation).
 - CMake must be on `PATH` for the Hermes podspec. On this machine it is available at `/private/var/folders/q8/nxg6glc50k3byw_h9d0lhqdh0000gn/T/opencode/cmake-venv/bin`; on another machine install CMake normally and ensure `cmake --version` works.
 - Only an `Apple Development` certificate is present locally. EAS can create distribution credentials once the paid developer account is connected.
 - Run `npm run typecheck` before every native build.
@@ -71,7 +71,7 @@ cd mobile/app
 npx expo run:ios --device '8B329DD4-0BA6-4161-AFDB-92A33583912A'
 ```
 
-The `iPhone 17 Pro` simulator UDID above builds and installs successfully, but its iOS 26.2 SpringBoard hangs generating the app launch snapshot (`SplashBoard: Snapshot generation resulted in an error with code: 8`) and never starts the app process. This is simulator-specific; the same `.app` launches on the booted `iPad Air 11-inch (M3)` simulator (`36677FB9-4D55-4D94-9489-619D99F12C46`). Use the iPad simulator for UI validation until the iPhone simulator is rebooted/recreated.
+The `iPhone 17 Pro` simulator UDID above builds and installs successfully. One early launch attempt hung generating the app launch snapshot (`SplashBoard: Snapshot generation resulted in an error with code: 8`), but a later `simctl spawn ... log stream` session on 2026-11-30 captured the `MOTF` process running and handling UI events, so the failure appears intermittent and simulator-specific rather than permanent. The same `.app` launches on the booted `iPad Air 11-inch (M3)` simulator (`36677FB9-4D55-4D94-9489-619D99F12C46`), which remains the primary UI validation device.
 
 For automated simulator validation without macOS GUI scripting, the dev client supports `__DEV__`-only URLs on the registered `com.motf.mobile` scheme. They are absent from production bundles:
 
