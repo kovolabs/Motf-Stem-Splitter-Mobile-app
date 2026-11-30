@@ -87,6 +87,9 @@ mobile/
 
 ## Start here
 
+- [Onboarding — requirements, local/dev-client setup, validation state](docs/onboarding.md)
+- [Devops — EAS builds, release gates and distribution](docs/devops.md)
+
 1. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 2. Read [`docs/ENGINE.md`](docs/ENGINE.md)
 3. Read [`docs/MODELS.md`](docs/MODELS.md)
